@@ -25,6 +25,7 @@ from backend.config import (
 from backend.emailer import send_stage_email
 from backend.visitors import get_visitor_count
 from backend.visitors_stats import get_stats_cached
+from backend.timeline_stats import get_timeline_cached
 
 SPEC_DAILY_PREFIX = f"{SPEC_ROOT}/daily/"
 SPEC_HOURLY_PREFIX = f"{SPEC_ROOT}/hourly/"
@@ -165,6 +166,16 @@ def visitors_stats() -> dict:
     Contains no IP addresses: every field is a count or an aggregate.
     """
     return get_stats_cached()
+
+
+@router.get("/timeline/data")
+def timeline_data() -> dict:
+    """Per-day coverage counts plus curated epochs, campaigns and events.
+
+    Merges the portal catalog, the archive file counts and the annotation file;
+    a day that was never scanned reports null rather than zero.
+    """
+    return get_timeline_cached()
 
 
 @router.get("/ai-summary/{date}")
