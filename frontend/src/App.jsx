@@ -492,6 +492,13 @@ export default function App() {
             {visitorCount !== null
               ? `Welcome as ${visitorCount.toLocaleString()} visitor`
               : 'Welcome'}
+            {' · '}
+            <a
+              href="visitors.html"
+              className="text-amber-300 underline decoration-dotted underline-offset-2 hover:text-amber-200"
+            >
+              visitor statistics
+            </a>
           </div>
         </div>
       </header>
