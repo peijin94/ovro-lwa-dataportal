@@ -122,6 +122,15 @@ def _has_geo(conn: sqlite3.Connection) -> bool:
         return False
 
 
+def _with_residual(counter: "Counter[str]", total: int, label: str, limit: int = 12) -> list[dict]:
+    """Top-N list plus an explicit remainder, so the list adds up to ``total``."""
+    top = [{"name": k, "pageviews": v} for k, v in counter.most_common(limit)]
+    listed = sum(item["pageviews"] for item in top)
+    if total > listed:
+        top.append({"name": label, "pageviews": total - listed})
+    return top
+
+
 def build_stats() -> dict:
     """Return the full dashboard payload (aggregates only)."""
     conn = _connect()
@@ -324,7 +333,8 @@ def build_stats() -> dict:
             }
             for (c, country, iso), n in cities.most_common(25)
         ],
-        "platforms": [{"name": k, "pageviews": v} for k, v in platforms.most_common(12)],
+        "city_visits_total": sum(city_human.values()),
+        "platforms": _with_residual(platforms, human_total, label="Other combinations"),
         "browsers": [{"name": k, "pageviews": v} for k, v in browsers.most_common(10)],
         "bots": [{"name": k, "pageviews": v} for k, v in bot_families.most_common(15)],
     }
