@@ -49,6 +49,12 @@ TEMPLATE = r"""<!doctype html>
   /* timeline */
   #tlWrap{position:relative;cursor:grab;touch-action:none}
   #tlWrap.dragging{cursor:grabbing}
+  #cellTip{position:fixed;pointer-events:none;background:#0b1220f2;border:1px solid var(--border);
+    border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.5;opacity:0;transition:opacity .08s;
+    z-index:50;max-width:300px;box-shadow:0 8px 26px #0009}
+  #cellTip .d{font-weight:700;color:#fff;margin-bottom:4px}
+  #cellTip .k{color:#94a3b8}
+  #cellTip .v{color:#e5e7eb;font-variant-numeric:tabular-nums}
   #tlTip{position:absolute;pointer-events:none;background:#0b1220ee;border:1px solid var(--border);
     border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.45;opacity:0;transition:opacity .1s;
     z-index:5;max-width:280px;box-shadow:0 6px 22px #0008}
@@ -86,6 +92,7 @@ TEMPLATE = r"""<!doctype html>
 </header>
 
 <main>
+  <div id="cellTip"></div>
   <div id="errSpot"></div>
 
   <div class="card">
@@ -195,7 +202,8 @@ async function load() {
 
 function byDate() {
   const m = new Map();
-  (state.data.days || []).forEach(r => m.set(r.d, r));
+  if (!state.data || !state.data.days) return m;
+  state.data.days.forEach(r => m.set(r.d, r));
   return m;
 }
 
@@ -547,9 +555,10 @@ function renderHeat(hostId, key, opts) {
         const fill = opts.binary
           ? (v === null ? 'url(#none)' : (v ? '#fbbf24' : '#1a2233'))
           : heatColor(v);
-        const title = iso + ' — ' + opts.label + ': ' + (v === null ? 'not recorded' : fmt(v));
-        svg += '<rect class="cell" x="' + x + '" y="' + y + '" width="' + (cell - gap) + '" height="' + (cell - gap) +
-          '" rx="2" fill="' + fill + '"><title>' + title + '</title></rect>';
+        const label = opts.label + ': ' + (v === null ? 'not recorded' : fmt(v) + ' files');
+        svg += '<rect class="cell" data-d="' + iso + '" data-series="' + opts.label + '" x="' + x + '" y="' + y +
+          '" width="' + (cell - gap) + '" height="' + (cell - gap) + '" rx="2" fill="' + fill +
+          '" role="img" aria-label="' + iso + ' — ' + label + '"></rect>';
         if (dow === 0) {
           const m = dt.getUTCMonth();
           if (m !== lastMonth && dt.getUTCDate() <= 14) {
@@ -606,6 +615,46 @@ window.addEventListener('resize', () => {
   clearTimeout(rt);
   rt = setTimeout(() => { if (state.data) renderTimeline(); }, 150);
 });
+
+/* ---------------- per-day hover card ---------------- */
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function dayCard(rec, seriesName) {
+  const dt = new Date(rec.d + 'T00:00:00Z');
+  const row = (k, v) => '<span class="k">' + k + '</span> <span class="v">' + v + '</span>';
+  let html = '<div class="d">' + WEEKDAYS[dt.getUTCDay()] + ' ' + rec.d + '</div>';
+  if (seriesName) html += '<div style="color:#94a3b8;margin-bottom:4px">' + seriesName + '</div>';
+  html += row('archive files:', fmt(rec.files)) + '<br>';
+  html += row('MFS Stokes-I:', fmt(rec.mfs_i)) + '<br>';
+  html += row('MFS Stokes-V:', fmt(rec.mfs_v)) + '<br>';
+  html += row('FCH I / V:', fmt(rec.fch_i) + ' / ' + fmt(rec.fch_v)) + '<br>';
+  html += row('indexed MFS:', fmt(rec.idx_mfs)) + '<br>';
+  html += row('spectrum FITS:', rec.spec ? 'yes' + (rec.fits_bytes ? ' (' + (rec.fits_bytes / 1e6).toFixed(0) + ' MB)' : '') : 'no');
+  return html;
+}
+
+(function bindCellHover() {
+  const tip = $('cellTip');
+  if (!tip) return;
+  document.addEventListener('mousemove', (ev) => {
+    const cell = ev.target.closest ? ev.target.closest('rect.cell') : null;
+    if (!cell) { tip.style.opacity = 0; return; }
+    const iso = cell.getAttribute('data-d');
+    const rec = byDate().get(iso);
+    if (!rec) { tip.style.opacity = 0; return; }
+    tip.innerHTML = dayCard(rec, cell.getAttribute('data-series'));
+    const pad = 14;
+    let left = ev.clientX + pad;
+    let top = ev.clientY + pad;
+    if (left + 310 > window.innerWidth) left = ev.clientX - 310 - pad;
+    if (top + 170 > window.innerHeight) top = Math.max(ev.clientY - 170, 6);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.opacity = 1;
+  }, { passive: true });
+  document.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+})();
 
 load();
 </script>
