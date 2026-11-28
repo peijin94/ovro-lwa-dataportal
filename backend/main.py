@@ -56,6 +56,23 @@ if frontend_dist.is_dir():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
 
+@app.get("/visitors.html")
+async def visitors_page():
+    """Serve the self-contained visitor statistics dashboard.
+
+    Kept as an explicit route (rather than a root StaticFiles mount) so the
+    SPA entry point and the /portal/* API keep their precedence. The page is
+    not a data-portal visit, so it is deliberately not recorded.
+    """
+    page_path = frontend_dist / "visitors.html"
+    if page_path.is_file():
+        return FileResponse(str(page_path), media_type="text/html")
+    return JSONResponse(
+        {"error": "visitors page not built; copy visitors.html into frontend/public and rebuild"},
+        status_code=404,
+    )
+
+
 @app.get("/")
 async def index(request: Request):
     """

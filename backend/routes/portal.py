@@ -24,6 +24,7 @@ from backend.config import (
 )
 from backend.emailer import send_stage_email
 from backend.visitors import get_visitor_count
+from backend.visitors_stats import get_stats_cached
 
 SPEC_DAILY_PREFIX = f"{SPEC_ROOT}/daily/"
 SPEC_HOURLY_PREFIX = f"{SPEC_ROOT}/hourly/"
@@ -155,6 +156,15 @@ def data_coverage(year: int) -> dict:
 def visitors_count() -> dict:
     """Return total number of recorded visits."""
     return {"count": get_visitor_count()}
+
+
+@router.get("/visitors/stats")
+def visitors_stats() -> dict:
+    """Aggregated visitor statistics for the public dashboard page.
+
+    Contains no IP addresses: every field is a count or an aggregate.
+    """
+    return get_stats_cached()
 
 
 @router.get("/ai-summary/{date}")
