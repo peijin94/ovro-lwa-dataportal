@@ -72,7 +72,7 @@ TEMPLATE = r"""<!doctype html>
   svg text { fill: var(--muted); font-size: 10px; font-family: inherit; }
   .map-svg path { stroke: #0a0f1a; stroke-width: 0.35; transition: filter .12s; }
   .map-svg path:hover { stroke: var(--accent); stroke-width: 0.9; filter: brightness(1.25); }
-  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); font-size: 11.5px; margin-top: 8px; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: #cbd5e1; font-size: 12px; margin-top: 8px; }
   .legend .lg { display: inline-flex; align-items: center; gap: 5px; }
   .legend .box { width: 15px; height: 10px; border-radius: 2px; display: inline-block; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -87,7 +87,8 @@ TEMPLATE = r"""<!doctype html>
   .bar-cell .bar { position: absolute; left: 0; top: 50%; transform: translateY(-50%); height: 16px;
     background: rgba(251,191,36,.22); border-radius: 3px; }
   .bar-cell span { position: relative; }
-  .table-scroll { max-height: 460px; overflow: auto; }
+  .table-scroll { overflow: visible; }
+  .table-scroll.scrolling { max-height: 720px; overflow: auto; }
   .rank { color: var(--muted); width: 34px; }
   .flag { margin-right: 7px; }
   .list { display: flex; flex-direction: column; gap: 8px; }
@@ -136,7 +137,7 @@ TEMPLATE = r"""<!doctype html>
     <div class="col">
       <div class="card">
         <h2>Visits per day</h2>
-        <p class="note" id="dailyNote">Bars: visits · line: unique visitors</p>
+        <p class="note" id="dailyNote"></p>
         <div id="dailyChart"></div>
       </div>
 
@@ -156,7 +157,7 @@ TEMPLATE = r"""<!doctype html>
 
       <div class="card">
         <h2>Top cities</h2>
-        <p class="note">Approximate city from IP geolocation</p>
+        <p class="note" id="cityNote">Approximate city from IP geolocation · number = visits</p>
         <div id="cities" class="list"></div>
       </div>
 
@@ -177,13 +178,13 @@ TEMPLATE = r"""<!doctype html>
 
       <div class="card">
         <h2>Platforms</h2>
-        <p class="note">Browser / operating system of people</p>
+        <p class="note" id="platformNote">Browser / operating system of people · number = visits</p>
         <div id="platforms" class="list"></div>
       </div>
 
       <div class="card">
         <h2>Automated traffic</h2>
-        <p class="note">Crawlers and bots, all traffic</p>
+        <p class="note" id="botNote">Crawlers and bots, all traffic · number = visits</p>
         <div id="bots" class="list blue"></div>
       </div>
     </div>
@@ -261,14 +262,26 @@ function renderAll() {
   renderTable();
   renderMonthly();
   renderHourly();
-  renderList('platforms', (DATA.platforms || [])
+  const platforms = (DATA.platforms || [])
     .filter(p => state.mode === 'all' || !/bot|crawl|python|curl|monitor/i.test(p.name))
-    .map(p => ({ name: p.name, value: p.pageviews })));
+    .map(p => ({ name: p.name, value: p.pageviews }));
+  renderList('platforms', platforms);
   renderList('cities', (DATA.cities || []).map(c => ({
     name: flag(c.iso) + ' ' + (c.city || '—') + ' <span style="color:#64748b">·</span> ' + (c.country || ''),
     value: state.mode === 'human' ? (c.human_pageviews ?? 0) : c.pageviews
   })).filter(c => c.value > 0));
   renderList('bots', (DATA.bots || []).map(b => ({ name: b.name, value: b.pageviews })));
+
+  const pTotal = platforms.reduce((s, p) => s + p.value, 0);
+  const cTotal = (DATA.cities || []).reduce((s, c) => s + (state.mode === 'human' ? (c.human_pageviews ?? 0) : c.pageviews), 0);
+  const bTotal = (DATA.bots || []).reduce((s, b) => s + b.pageviews, 0);
+  document.getElementById('platformNote').textContent =
+    'Browser / operating system of people · top 10 of ' + platforms.length + ' · ' + fmt(pTotal) + ' visits total';
+  document.getElementById('cityNote').textContent =
+    'Approximate city from IP geolocation · top 10 of ' + (DATA.cities || []).length +
+    ' · ' + fmt(DATA.city_visits_total || 0) + ' of ' + fmt(DATA.totals.human_pageviews) + ' people visits geolocate to a city';
+  document.getElementById('botNote').textContent =
+    'Crawlers and bots, all traffic · top 10 of ' + (DATA.bots || []).length + ' families · ' + fmt(bTotal) + ' bot visits total';
 }
 
 function renderKpis() {
@@ -293,8 +306,9 @@ function renderKpis() {
   document.getElementById('kpis').innerHTML = cards.map(c =>
     '<div class="kpi"><div class="label">' + c.label + '</div><div class="value">' + c.value +
     '</div><div class="hint">' + c.hint + '</div></div>').join('');
-  document.getElementById('dailyNote').textContent =
-    'Bars: visits · line: unique visitors · peak day ' + (peak.date || '—') + ' with ' + fmt(peakDay) + ' visits';
+  document.getElementById('dailyNote').innerHTML =
+    '<span style="color:#fbbf24">▮ visits</span> · ' +
+    '<span style="color:#34d399">— unique visitors</span> · peak ' + (peak.date || '—') + ' with ' + fmt(peakDay) + ' visits';
 }
 
 function renderDaily() {
