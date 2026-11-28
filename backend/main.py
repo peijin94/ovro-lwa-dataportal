@@ -73,6 +73,18 @@ async def visitors_page():
     )
 
 
+@app.get("/timeline.html")
+async def timeline_page():
+    """Serve the data-coverage timeline page (same rules as visitors.html)."""
+    page_path = frontend_dist / "timeline.html"
+    if page_path.is_file():
+        return FileResponse(str(page_path), media_type="text/html")
+    return JSONResponse(
+        {"error": "timeline page not built; copy timeline.html into frontend/public and rebuild"},
+        status_code=404,
+    )
+
+
 @app.get("/")
 async def index(request: Request):
     """

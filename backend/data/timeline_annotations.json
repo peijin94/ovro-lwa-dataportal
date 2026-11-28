@@ -1,0 +1,178 @@
+{
+  "_comment": "Curated timeline annotations for /timeline.html. Every entry carries the evidence it came from. Add entries rather than editing history: the page renders them all.",
+  "pipeline": [
+    {
+      "date": "2024-01-30",
+      "label": "Spectrum producer created",
+      "track": "producer",
+      "detail": "lwasolarview initial commits; daily dynamic spectra start being produced on inti",
+      "source": "peijin94/lwasolarview 34874a5 (2024-01-30)"
+    },
+    {
+      "date": "2025-09-02",
+      "label": "Producer: merge versions",
+      "track": "producer",
+      "detail": "Branch consolidation before the 2.0 release",
+      "source": "peijin94/lwasolarview 934950b (2025-09-02)"
+    },
+    {
+      "date": "2026-01-25",
+      "label": "Producer: spectrum update",
+      "track": "producer",
+      "detail": "Spectrum generation changes; day boundary handling",
+      "source": "peijin94/lwasolarview cf2f3d0 (2026-01-25)"
+    },
+    {
+      "date": "2026-03-04",
+      "label": "Data release 2.0",
+      "track": "producer",
+      "detail": "Spectrum product release 2.0",
+      "source": "peijin94/lwasolarview 5924000 (2026-03-04)"
+    },
+    {
+      "date": "2026-10-04",
+      "label": "Spectra labelled SFU",
+      "track": "producer",
+      "detail": "Guarded historical header repair and SFU unit labelling",
+      "source": "peijin94/lwasolarview a5ced0b (2026-10-04)"
+    },
+    {
+      "date": "2026-10-11",
+      "label": "Hourly panel x-range",
+      "track": "producer",
+      "detail": "Hourly panels anchored at section start; trailing partial kept as its own panel",
+      "source": "peijin94/lwasolarview 4ff254f (2026-10-11)"
+    },
+    {
+      "date": "2026-04-15",
+      "label": "Portal: LLM summary feature",
+      "track": "portal",
+      "detail": "AI summary panel added to the data portal",
+      "source": "peijin94/ovro-lwa-dataportal 8540846 (2026-04-15)"
+    },
+    {
+      "date": "2026-05-18",
+      "label": "Portal: daily movie cron",
+      "track": "portal",
+      "detail": "Movie generation moved into the dataportal repository",
+      "source": "peijin94/ovro-lwa-dataportal 2359c98 (2026-05-18)"
+    },
+    {
+      "date": "2026-05-19",
+      "label": "Portal: Gemini ingest cron",
+      "track": "portal",
+      "detail": "Daily AI summaries ingested into the portal database",
+      "source": "peijin94/ovro-lwa-dataportal be4f350 (2026-05-19)"
+    },
+    {
+      "date": "2026-06-22",
+      "label": "Portal: S3 spectrum FITS buttons",
+      "track": "portal",
+      "detail": "Daily spectrum FITS offered from the cloud mirror",
+      "source": "peijin94/ovro-lwa-dataportal d6595d5 (2026-06-22)"
+    },
+    {
+      "date": "2026-09-30",
+      "label": "Portal: level-1.5 product dropped",
+      "track": "portal",
+      "detail": "Level-1.5 imaging product removed; per-request NAS work capped",
+      "source": "peijin94/ovro-lwa-dataportal 83b765f (2026-09-30)"
+    },
+    {
+      "date": "2026-10-09",
+      "label": "Portal: staging limits surfaced",
+      "track": "portal",
+      "detail": "400-file / 3 GiB staging ceiling shown and warned about in the query form",
+      "source": "peijin94/ovro-lwa-dataportal d0947c1 (2026-10-09)"
+    },
+    {
+      "date": "2026-10-12",
+      "label": "Portal: visitor logging rework",
+      "track": "portal",
+      "detail": "Visit writes moved off the event loop with a retention window",
+      "source": "peijin94/ovro-lwa-dataportal df70efe (2026-10-12)"
+    },
+    {
+      "date": "2026-11-02",
+      "label": "Portal: backlog movies + exact-path index",
+      "track": "portal",
+      "detail": "Audited backlog movies published and image/spectrum indexes switched to exact paths",
+      "source": "peijin94/ovro-lwa-dataportal 593a03c (2026-11-02)"
+    },
+    {
+      "date": "2026-11-12",
+      "label": "Portal: data policy surfaces",
+      "track": "portal",
+      "detail": "First-visit policy dialog, download/staging acknowledgement gate, policy in staged-data email",
+      "source": "peijin94/ovro-lwa-dataportal 05d92b7 (2026-11-12)"
+    },
+    {
+      "date": "2026-11-28",
+      "label": "Portal: visitor statistics page",
+      "track": "portal",
+      "detail": "/lwa/visitors.html published",
+      "source": "peijin94/ovro-lwa-dataportal 16a9f8e (2026-11-28)"
+    }
+  ],
+  "campaigns": [
+    {
+      "start": "2026-10-28",
+      "end": "2026-11-02",
+      "label": "MFS replot campaign",
+      "detail": "Historical refraction replot plus coverage-gap backfill, published into replot_mfs_refraction / replot_mfs_coverage_gaps; indexed into the portal on 2026-11-02",
+      "source": "/nas8/lwa/replot_mfs* directory mtimes (2026-10-28); portal_backfill_days updated_utc 2026-11-02"
+    },
+    {
+      "start": "2026-11-02",
+      "end": "2026-11-02",
+      "label": "921-date movie backfill",
+      "detail": "Every indexed date re-rendered and published under qlook_daily/movies/replot-20261102; 9h26m, 921/921 verified",
+      "source": "MOVIE-BACKFILL-FINAL.md, final-verification.json (verified 921, failed 0)"
+    },
+    {
+      "start": "2026-11-02",
+      "end": "2026-11-03",
+      "label": "Spectrum backfill",
+      "detail": "910 hourly spectrum panels on 540 dates published, then 466 dates of index updates",
+      "source": "spectrum-backfill batch reports and index shard receipts"
+    }
+  ],
+  "outages": [
+    {
+      "start": "2026-10-31",
+      "end": "2026-10-31",
+      "label": "Partial day",
+      "detail": "Beam payload and products stop at 20:49 UTC; 554 MFS Stokes-I frames only. Control path was healthy, so the stop is attributed to the input side",
+      "source": "lwa-data-manager investigation, 2026-11-02"
+    },
+    {
+      "start": "2026-11-01",
+      "end": "2026-11-01",
+      "label": "No data recorded",
+      "detail": "Ten session sidecars but zero payload; the beam command for the first session threw in set_beam_target, so no beam was ever formed",
+      "source": "lwa-data-manager investigation, 2026-11-02"
+    },
+    {
+      "start": "2026-11-19",
+      "end": "2026-11-28",
+      "label": "No products (ongoing)",
+      "detail": "The level-1 imaging archive has no day directory after 2026-11-18 and the raw beam archive stops at beam20261118, so nothing has been produced since; 2026-11-18 is itself partial (855 files against ~3,150 on a normal day) and the dynamic-spectrum FITS also stop at 20261118",
+      "source": "ls /nas7/ovro-lwa-data/hdf/slow/lev1/2026/11, /nas7a/beam/beam-data/202611 and /nas8/lwa/spec_v2/fits, checked 2026-11-28"
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-09-01",
+      "end": "2026-09-06",
+      "label": "PSP perihelion cohort",
+      "detail": "Six-day event-sync product set (32,660 HDF, 8,165 PNG) produced for the perihelion campaign",
+      "source": "202609-event-sync.json (sha256 bc821523…), lwa-data-inventory"
+    },
+    {
+      "date": "2026-09-03",
+      "label": "Type III / type IV bursts",
+      "detail": "Bright type III at 19:26–19:33 UTC (peak 11,463 sfu), type IV 19:40–22:20, further type III 21:52–22:00 and type IV 22:30–23:05",
+      "source": "~/dev/lwa-events/2026-09-03/annotation.json (verified against the day's FITS)"
+    }
+  ]
+}

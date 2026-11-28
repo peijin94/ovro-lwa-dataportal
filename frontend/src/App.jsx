@@ -499,6 +499,13 @@ export default function App() {
             >
               visitor statistics
             </a>
+            {' · '}
+            <a
+              href="timeline.html"
+              className="text-amber-300 underline decoration-dotted underline-offset-2 hover:text-amber-200"
+            >
+              data timeline
+            </a>
           </div>
         </div>
       </header>
