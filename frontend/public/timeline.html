@@ -92,8 +92,7 @@
     <div class="legend">
       <span class="lg"><span class="box" style="background:#1b2434"></span> before operations</span>
       <span class="lg"><span class="box" style="background:#1e293b"></span> no files that day</span>
-      <span class="lg"><span class="box" style="background:#78350f"></span> few files</span>
-      <span class="lg"><span class="box" style="background:#fbbf24"></span> many files</span>
+      <span class="lg" id="lgRamp">files/day</span>
       <span class="lg"><span class="box" style="background:#3b2a12"></span> still missing</span>
       <span class="lg"><span class="box" style="background:var(--bad)"></span> outage / known gap</span>
       <span class="lg"><span class="line" style="border-color:var(--producer)"></span> producer epoch</span>
@@ -160,6 +159,11 @@ async function load() {
   $('sub').textContent = d.range.first + ' → ' + d.range.last + ' · ' + fmt(d.range.days) +
     ' days · ' + fmt(d.sources.filesystem_days) + ' scanned on disk · ' + fmt(d.sources.catalog_days) + ' in the catalog';
   $('gen').textContent = d.generated_at;
+  const maxDayFiles = Math.max(1, ...d.days.map(r => r.files || 0));
+  $('lgRamp').innerHTML = 'files/day:&nbsp;' + [1, 10, 100, 1000, maxDayFiles]
+    .filter((v, i, a) => a.indexOf(v) === i)
+    .map(v => '<span class="box" style="background:' + colorForCount(v, maxDayFiles) + '"></span>&nbsp;' + fmt(v))
+    .join('&nbsp;&nbsp;') + '&nbsp;<span style="color:#94a3b8">(log, max ' + fmt(maxDayFiles) + ')</span>';
   renderTimeline();
   const firstWithFiles = (d.days.find(r => (r.files || 0) > 0) || {}).d;
   const lastWithFiles = ([...d.days].reverse().find(r => (r.files || 0) > 0) || {}).d;
@@ -550,12 +554,10 @@ function renderHeat(hostId, key, opts) {
       '<span class="sw" style="background:#0b1220;border:1px solid #475569;margin-left:10px"></span>not recorded' +
       '</div>';
   } else {
-    const marks = HEAT_BUCKETS.concat([1001]);
-    out += '<div class="scale">fewer' + marks.map((m, i) => {
-      const next = marks[i + 1];
-      const sample = m === 0 ? 0 : (next ? Math.round((m + next) / 2) : m);
-      return '<span class="sw" style="background:' + heatColor(sample, max) + '"></span>';
-    }).join('') + 'more <span style="color:#94a3b8">(log scale, max ' + fmt(max) + ' per day)</span></div>';
+    const bins = [[0, '0'], [1, '1–2'], [3, '3–5'], [6, '6–20'], [21, '21–100'], [101, '101–500'], [501, '501–1,000'], [1001, '1,000+']];
+    out += '<div class="scale">files/day ' + bins.map(([sample, label]) =>
+      '<span class="sw" style="background:' + heatColor(sample, max) + '"></span><span style="color:#cbd5e1">' + label + '</span>'
+    ).join(' ') + '<span style="color:#94a3b8">(log colour, max ' + fmt(max) + ' per day)</span></div>';
   }
   host.innerHTML = out;
 }
