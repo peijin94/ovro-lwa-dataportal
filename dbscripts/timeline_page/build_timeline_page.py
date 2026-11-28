@@ -174,11 +174,9 @@ async function load() {
   $('sub').textContent = d.range.first + ' → ' + d.range.last + ' · ' + fmt(d.range.days) +
     ' days · ' + fmt(d.sources.filesystem_days) + ' scanned on disk · ' + fmt(d.sources.catalog_days) + ' in the catalog';
   $('gen').textContent = d.generated_at;
-  const maxDayFiles = Math.max(1, ...d.days.map(r => r.files || 0));
-  $('lgRamp').innerHTML = 'files/day:&nbsp;' + [1, 10, 100, 1000, maxDayFiles]
-    .filter((v, i, a) => a.indexOf(v) === i)
-    .map(v => '<span class="box" style="background:' + colorForCount(v, maxDayFiles) + '"></span>&nbsp;' + fmt(v))
-    .join('&nbsp;&nbsp;') + '&nbsp;<span style="color:#94a3b8">(log, max ' + fmt(maxDayFiles) + ')</span>';
+  $('lgRamp').innerHTML = 'files/day:&nbsp;' + FILE_BIN_LABELS
+    .map((label, i) => '<span class="box" style="background:' + FILE_BIN_COLORS[i] + '"></span>&nbsp;' + label)
+    .join('&nbsp;&nbsp;');
   renderTimeline();
   const firstWithFiles = (d.days.find(r => (r.files || 0) > 0) || {}).d;
   const lastWithFiles = ([...d.days].reverse().find(r => (r.files || 0) > 0) || {}).d;
@@ -224,13 +222,27 @@ function dOf(x, w, padL, padR) {
   return state.t0 + ((x - padL) / Math.max(w - padL - padR, 1)) * span;
 }
 
-function colorForCount(v, max) {
-  if (v === null || v === undefined) return '#1e293b';
-  if (v <= 0) return '#0f172a';
-  const t = Math.log10(1 + v) / Math.log10(1 + Math.max(max, 2));
-  const lo = [120, 53, 15], hi = [251, 191, 36];
-  const c = lo.map((c0, i) => Math.round(c0 + (hi[i] - c0) * t));
-  return 'rgb(' + c.join(',') + ')';
+// Fixed, absolute file-count bins. Shared by the timeline lane and both count
+// heatmaps so a given shade means the same number of files everywhere.
+const FILE_BINS = [100, 300, 500, 700, 1000, 1300, 1700, 2500];
+const FILE_BIN_LABELS = ['<100', '100–300', '300–500', '500–700', '700–1,000',
+                         '1,000–1,300', '1,300–1,700', '1,700–2,500', '2,500+'];
+const FILE_BIN_COLORS = ['#2b1c0f', '#5a3a12', '#7c4c11', '#9c5e0e', '#b9720c',
+                         '#d18a12', '#e5a41c', '#f3b93a', '#ffd76e'];
+
+function fileBinIndex(v) {
+  if (v === null || v === undefined) return -1;
+  if (v <= 0) return -2;
+  let i = 0;
+  while (i < FILE_BINS.length && v >= FILE_BINS[i]) i++;
+  return i;
+}
+
+function colorForCount(v) {
+  const i = fileBinIndex(v);
+  if (i === -1) return '#1e293b';   // not scanned
+  if (i === -2) return '#0f172a';   // zero files
+  return FILE_BIN_COLORS[i];
 }
 
 function renderTimeline() {
@@ -267,7 +279,7 @@ function renderTimeline() {
   const fillFor = (v, dnum) => {
     if (dnum < opStart) return '#1b2434';
     if (dnum > opEnd) return '#3b2a12';
-    return colorForCount(v, maxFiles);
+    return colorForCount(v);
   };
   if (pxDays >= 2.0) {
     for (let d = Math.ceil(state.t0); d <= Math.floor(state.t1); d++) {
@@ -483,15 +495,10 @@ function zoomAround(centre, factor) {
 
 /* ---------------- heatmaps ---------------- */
 
-const HEAT_BUCKETS = [0, 1, 3, 6, 21, 101, 501];
-
-function heatColor(v, max) {
+function heatColor(v) {
   if (v === null || v === undefined) return 'url(#none)';
   if (!v) return '#111827';
-  const t = Math.log10(1 + v) / Math.log10(1 + Math.max(max, 2));
-  const lo = [120, 53, 15], hi = [251, 191, 36];
-  const c = lo.map((c0, i) => Math.round(c0 + (hi[i] - c0) * t));
-  return 'rgb(' + c.join(',') + ')';
+  return colorForCount(v);
 }
 
 function renderHeat(hostId, key, opts) {
@@ -539,7 +546,7 @@ function renderHeat(hostId, key, opts) {
         const x = labelW + w * cell, y = padTop + dow * cell;
         const fill = opts.binary
           ? (v === null ? 'url(#none)' : (v ? '#fbbf24' : '#1a2233'))
-          : heatColor(v, max);
+          : heatColor(v);
         const title = iso + ' — ' + opts.label + ': ' + (v === null ? 'not recorded' : fmt(v));
         svg += '<rect class="cell" x="' + x + '" y="' + y + '" width="' + (cell - gap) + '" height="' + (cell - gap) +
           '" rx="2" fill="' + fill + '"><title>' + title + '</title></rect>';
@@ -569,10 +576,9 @@ function renderHeat(hostId, key, opts) {
       '<span class="sw" style="background:#0b1220;border:1px solid #475569;margin-left:10px"></span>not recorded' +
       '</div>';
   } else {
-    const bins = [[0, '0'], [1, '1–2'], [3, '3–5'], [6, '6–20'], [21, '21–100'], [101, '101–500'], [501, '501–1,000'], [1001, '1,000+']];
-    out += '<div class="scale">files/day ' + bins.map(([sample, label]) =>
-      '<span class="sw" style="background:' + heatColor(sample, max) + '"></span><span style="color:#cbd5e1">' + label + '</span>'
-    ).join(' ') + '<span style="color:#94a3b8">(log colour, max ' + fmt(max) + ' per day)</span></div>';
+    out += '<div class="scale">files/day ' + FILE_BIN_LABELS.map((label, i) =>
+      '<span class="sw" style="background:' + FILE_BIN_COLORS[i] + '"></span><span style="color:#cbd5e1">' + label + '</span>'
+    ).join(' ') + '<span style="color:#94a3b8">(max ' + fmt(max) + ' per day)</span></div>';
   }
   host.innerHTML = out;
 }

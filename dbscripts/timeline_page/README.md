@@ -36,10 +36,13 @@ A full first scan of ~1,300 days takes a few minutes on ovsa and yields one
 
 ## Interpreting the page
 
-- **Coverage strip** — files per day in the archive. Colour is a log scale; days
-  before the first recorded file are muted ("before operations"), days after the
-  last recorded file are brown ("still missing"), and zero-file days inside the
-  operational window are marked as gaps.
+- **Coverage strip** — files per day in the archive, coloured by fixed count
+  bins shared with both heatmaps: `<100, 100–300, 300–500, 500–700, 700–1,000,
+  1,000–1,300, 1,300–1,700, 1,700–2,500, 2,500+`. A given shade therefore means
+  the same number of files in every panel. Days before the first recorded file
+  are muted ("before operations"), days after the last recorded file are brown
+  ("still missing"), and zero-file days inside the operational window are marked
+  as gaps.
 - **Outages lane** — the curated outage ranges plus any zero-file day inside the
   operational window.
 - **Producer / portal lanes** — version epochs, drawn from the two repositories'
