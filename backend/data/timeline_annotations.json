@@ -154,10 +154,17 @@
     },
     {
       "start": "2026-11-19",
-      "end": "2026-11-28",
-      "label": "No products (ongoing)",
-      "detail": "The level-1 imaging archive has no day directory after 2026-11-18 and the raw beam archive stops at beam20261118, so nothing has been produced since; 2026-11-18 is itself partial (855 files against ~3,150 on a normal day) and the dynamic-spectrum FITS also stop at 20261118",
-      "source": "ls /nas7/ovro-lwa-data/hdf/slow/lev1/2026/11, /nas7a/beam/beam-data/202611 and /nas8/lwa/spec_v2/fits, checked 2026-11-28"
+      "end": "2026-11-29",
+      "label": "No imaging (12-day gap)",
+      "detail": "The level-1 imaging archive stops after 2026-11-18 (itself partial: 285 frames against ~1,000) and resumes on 2026-12-01. Raw beam data and daily spectrum FITS also stop after 2026-11-18 but return on 2026-11-30, so acquisition resumed one day before imaging products did",
+      "source": "ls /nas7/ovro-lwa-data/hdf/slow/lev1/2026/11, /nas7a/beam/beam-data/202611 and /nas8/lwa/spec_v2/fits, checked 2026-12-03"
+    },
+    {
+      "start": "2026-11-30",
+      "end": "2026-11-30",
+      "label": "Beam resumed, no imaging",
+      "detail": "beam20261130 exists and 20261130.fits was produced, but the imaging archive has no 2026-11-30 directory",
+      "source": "ls /nas7a/beam/beam-data/202611/beam20261130 and /nas8/lwa/spec_v2/fits/20261130.fits, checked 2026-12-03"
     }
   ],
   "events": [
